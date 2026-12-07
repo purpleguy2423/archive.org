@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Search - Archive.org Browser{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <h1>Search Archive.org</h1>
+    
+    <form action="{{ url_for('search') }}" method="get" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search..." required>
+        <select name="mediatype">
+            <option value="" {% if not media_type %}selected{% endif %}>All Types</option>
+            <option value="texts" {% if media_type == 'texts' %}selected{% endif %}>Books & Texts</option>
+            <option value="movies" {% if media_type == 'movies' %}selected{% endif %}>Movies</option>
+            <option value="audio" {% if media_type == 'audio' %}selected{% endif %}>Audio</option>
+            <option value="software" {% if media_type == 'software' %}selected{% endif %}>Software</option>
+            <option value="image" {% if media_type == 'image' %}selected{% endif %}>Images</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+    
+    {% if query %}
+    <p class="results-info">Showing results for "{{ query }}"</p>
+    {% endif %}
+    
+    {% if results %}
+    <div class="results-grid">
+        {% for item in results %}
+        <a href="{{ url_for('item_details', identifier=item.identifier) }}" class="result-card">
+            <img src="https://archive.org/services/img/{{ item.identifier }}" alt="{{ item.title }}" onerror="this.src='https://archive.org/images/notfound.png'">
+            <div class="result-info">
+                <h3>{{ item.title[:60] }}{% if item.title|length > 60 %}...{% endif %}</h3>
+                <span class="mediatype">{{ item.mediatype }}</span>
+                {% if item.creator %}
+                <p class="creator">{{ item.creator[:40] }}{% if item.creator|length > 40 %}...{% endif %}</p>
+                {% endif %}
+                {% if item.downloads %}
+                <p class="downloads">{{ item.downloads }} downloads</p>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('search', q=query, page=page-1, mediatype=media_type) }}" class="btn">&laquo; Previous</a>
+        {% endif %}
+        <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+        {% if page < total_pages %}
+        <a href="{{ url_for('search', q=query, page=page+1, mediatype=media_type) }}" class="btn">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% elif query %}
+    <p class="no-results">No results found for "{{ query }}"</p>
+    {% endif %}
+</div>
+{% endblock %}

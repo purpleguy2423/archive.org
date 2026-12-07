@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse - Archive.org Browser{% endblock %}
+
+{% block content %}
+<div class="browse-page">
+    <h1>Browse Collections</h1>
+    
+    <div class="collection-tabs">
+        {% for col in collections %}
+        <a href="{{ url_for('browse', collection=col.id) }}" 
+           class="tab {% if collection == col.id %}active{% endif %}">
+            {{ col.icon }} {{ col.name }}
+        </a>
+        {% endfor %}
+    </div>
+    
+    {% if items %}
+    <div class="results-grid">
+        {% for item in items %}
+        <a href="{{ url_for('item_details', identifier=item.identifier) }}" class="result-card">
+            <img src="https://archive.org/services/img/{{ item.identifier }}" alt="{{ item.title }}" onerror="this.src='https://archive.org/images/notfound.png'">
+            <div class="result-info">
+                <h3>{{ item.title[:60] }}{% if item.title|length > 60 %}...{% endif %}</h3>
+                {% if item.creator %}
+                <p class="creator">{{ item.creator[:40] }}{% if item.creator|length > 40 %}...{% endif %}</p>
+                {% endif %}
+                {% if item.downloads %}
+                <p class="downloads">{{ item.downloads }} downloads</p>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('browse', collection=collection, page=page-1) }}" class="btn">&laquo; Previous</a>
+        {% endif %}
+        <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+        {% if page < total_pages %}
+        <a href="{{ url_for('browse', collection=collection, page=page+1) }}" class="btn">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% elif not collection %}
+    <p class="browse-hint">Select a category above to browse items</p>
+    {% else %}
+    <p class="no-results">No items found in this collection</p>
+    {% endif %}
+</div>
+{% endblock %}

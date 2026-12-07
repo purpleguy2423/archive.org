@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ metadata.title or identifier }} - Archive.org Browser{% endblock %}
+
+{% block content %}
+<div class="item-page">
+    <div class="item-header">
+        <img src="https://archive.org/services/img/{{ identifier }}" alt="{{ metadata.title }}" class="item-thumbnail" onerror="this.src='https://archive.org/images/notfound.png'">
+        <div class="item-meta">
+            <h1>{{ metadata.title or identifier }}</h1>
+            {% if metadata.creator %}
+            <p class="creator">By: {{ metadata.creator }}</p>
+            {% endif %}
+            {% if metadata.date %}
+            <p class="date">Date: {{ metadata.date }}</p>
+            {% endif %}
+            {% if metadata.mediatype %}
+            <span class="mediatype-badge">{{ metadata.mediatype }}</span>
+            {% endif %}
+            <a href="https://archive.org/details/{{ identifier }}" target="_blank" class="btn btn-primary">View on Archive.org</a>
+        </div>
+    </div>
+    
+    {% if metadata.description %}
+    <div class="description">
+        <h2>Description</h2>
+        <div class="description-text">{{ metadata.description|safe }}</div>
+    </div>
+    {% endif %}
+    
+    <div class="files-section">
+        <h2>Available Files ({{ files|length }})</h2>
+        <div class="files-list">
+            {% for file in files %}
+            <div class="file-item">
+                <div class="file-info">
+                    <span class="file-name">{{ file.name }}</span>
+                    <span class="file-format">{{ file.format }}</span>
+                    <span class="file-size">{{ file.size|format_size }}</span>
+                </div>
+                <div class="file-actions">
+                    <a href="{{ file.download_url }}" target="_blank" class="btn btn-download">Direct Link</a>
+                    <form action="{{ url_for('download_to_server') }}" method="POST" style="display:inline;">
+                        <input type="hidden" name="identifier" value="{{ identifier }}">
+                        <input type="hidden" name="filename" value="{{ file.name }}">
+                        <input type="hidden" name="download_url" value="{{ file.download_url }}">
+                        <button type="submit" class="btn btn-server-download">Save to Server</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

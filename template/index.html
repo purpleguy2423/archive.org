@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Archive.org Browser{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Internet Archive Browser</h1>
+    <p>Search and download millions of free books, movies, software, music, and more from Archive.org</p>
+    
+    <form action="{{ url_for('search') }}" method="get" class="search-form hero-search">
+        <input type="text" name="q" placeholder="Search for books, movies, music, software..." required>
+        <select name="mediatype">
+            <option value="">All Types</option>
+            <option value="texts">Books & Texts</option>
+            <option value="movies">Movies</option>
+            <option value="audio">Audio</option>
+            <option value="software">Software</option>
+            <option value="image">Images</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+</div>
+
+<section class="collections">
+    <h2>Browse by Category</h2>
+    <div class="collection-grid">
+        <a href="{{ url_for('browse', collection='movies') }}" class="collection-card">
+            <span class="icon">🎬</span>
+            <h3>Movies</h3>
+            <p>Classic films, documentaries, and more</p>
+        </a>
+        <a href="{{ url_for('browse', collection='audio') }}" class="collection-card">
+            <span class="icon">🎵</span>
+            <h3>Audio</h3>
+            <p>Music, podcasts, and audiobooks</p>
+        </a>
+        <a href="{{ url_for('browse', collection='texts') }}" class="collection-card">
+            <span class="icon">📚</span>
+            <h3>Books & Texts</h3>
+            <p>Millions of free books and documents</p>
+        </a>
+        <a href="{{ url_for('browse', collection='software') }}" class="collection-card">
+            <span class="icon">💾</span>
+            <h3>Software</h3>
+            <p>Vintage software and games</p>
+        </a>
+        <a href="{{ url_for('browse', collection='image') }}" class="collection-card">
+            <span class="icon">🖼️</span>
+            <h3>Images</h3>
+            <p>Historical photos and artwork</p>
+        </a>
+        <a href="{{ url_for('browse', collection='etree') }}" class="collection-card">
+            <span class="icon">🎸</span>
+            <h3>Live Music</h3>
+            <p>Live concert recordings</p>
+        </a>
+    </div>
+</section>
+{% endblock %}
